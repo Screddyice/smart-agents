@@ -19,6 +19,8 @@ claude plugin marketplace add Screddyice/smart-agents
 claude plugin install smart-agents@smart-agents
 ```
 
+For Codex and Cursor, which take the same MCP server and instructions without the plugin package, see [Codex and Cursor](codex-and-cursor.md).
+
 Nothing is committed to consuming repositories. claude.ai must be able to read this repository through your GitHub connection.
 
 ## Configure the corpus endpoint
