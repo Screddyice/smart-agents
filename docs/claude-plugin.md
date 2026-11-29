@@ -5,29 +5,21 @@ The repository is also a Claude Code plugin marketplace. The `smart-agents` plug
 - the read-only `corpus` MCP server, exposing only `corpus_search`, started by `plugin/bin/smart-agents-mcp`
 - the `operational-lessons` skill, which carries the [agent instructions](../examples/agent-instructions.md)
 
-It adds no hooks, schedules, write tools or model downloads. The launcher uses `.venv/bin/smart-agents-mcp` when the checkout has one, otherwise `uv run --frozen --no-dev` against the checked-in lockfile. `uv` must be on the host's `PATH`.
+It adds no hooks, schedules, write tools or model downloads. The launcher uses `.venv/bin/smart-agents-mcp` when the checkout has one, otherwise `uv run --frozen --no-dev` against the checked-in lockfile. `bash` and `uv` must be on the host's `PATH`.
 
 ## Install
 
-On a workstation:
+Install it at the account level, like any other plugin, so every session gets it regardless of repository:
+
+1. In claude.ai, add `Screddyice/smart-agents` as a plugin marketplace on your account (or organization) and install `smart-agents` from it. Account plugins sync into every Claude Code session, cloud and local, signed in to that account.
+2. On a workstation without account sync, install it at user scope instead:
 
 ```sh
 claude plugin marketplace add Screddyice/smart-agents
 claude plugin install smart-agents@smart-agents
 ```
 
-For cloud sessions, commit this to the `.claude/settings.json` of each repository whose sessions should have the tool (this repository already has it):
-
-```json
-{
-  "extraKnownMarketplaces": {
-    "smart-agents": {"source": {"source": "github", "repo": "Screddyice/smart-agents"}}
-  },
-  "enabledPlugins": {"smart-agents@smart-agents": true}
-}
-```
-
-The session must be able to read this repository through GitHub.
+Nothing is committed to consuming repositories. claude.ai must be able to read this repository through your GitHub connection.
 
 ## Configure the corpus endpoint
 

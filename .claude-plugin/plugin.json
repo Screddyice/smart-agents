@@ -2,13 +2,18 @@
   "name": "smart-agents",
   "version": "0.1.0",
   "description": "Read-only corpus_search MCP tool and instructions for retrieving operational lessons before risky or unfamiliar work.",
-  "author": {"name": "Shawn Reddy"},
+  "author": {
+    "name": "Shawn Reddy"
+  },
   "repository": "https://github.com/Screddyice/smart-agents",
   "license": "MIT",
   "skills": "./plugin/skills/",
   "mcpServers": {
     "corpus": {
-      "command": "${CLAUDE_PLUGIN_ROOT}/plugin/bin/smart-agents-mcp"
+      "command": "bash",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/plugin/bin/smart-agents-mcp"
+      ]
     }
   }
 }
