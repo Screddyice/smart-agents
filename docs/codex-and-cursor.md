@@ -10,7 +10,7 @@ For Claude Code, use the [plugin](claude-plugin.md). For Cursor, including Curso
 ## Before you start
 
 1. Clone or update a checkout of this repository. Use its absolute path below (`/path/to/smart-agents`). The Cursor plugin path does not need a local checkout: Cursor installs it from this repository.
-2. Put `bash` on the host's `PATH`. The launcher uses the checkout's `.venv` when it has one, otherwise `uv run --frozen --no-dev` against the checked-in lockfile. If `uv` is missing, the launcher bootstraps it with `python3 -m pip` or the official `uv` installer, which is what Cursor Cloud VMs need when they only have Python.
+2. Put `bash` on the host's `PATH`. The launcher uses the checkout's `.venv` when it has one, otherwise `uv run --frozen --no-dev` against the checked-in lockfile. If `uv` is missing, it tries `python3 -m pip install --user uv` or the official `uv` installer, and if those are not available it creates a hash-pinned venv under `XDG_CACHE_HOME` or `~/.cache/smart-agents` and `pip install`s the plugin from disk. Bootstrap logs go to stderr so MCP stdout stays clean JSON-RPC. That path is what Cursor Cloud VMs need when they only have Python.
 3. Choose the corpus endpoint the host should read ([configuration](configuration.md)):
    - an authenticated JSON-RPC gateway: `CORPUS_GATEWAY_URL`, plus its bearer token, or
    - a private read endpoint: `CORPUS_URL`, plus `CORPUS_READ_TOKEN` if it needs one.
