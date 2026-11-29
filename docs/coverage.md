@@ -2,6 +2,7 @@
 
 | Surface | Included mechanism | Evidence needed |
 |---|---|---|
+| Claude Code plugin (workstation and cloud) | `smart-agents` plugin: same read-only MCP tool plus instruction skill | Plugin enabled in the session, `corpus_search` listed, authenticated call returns row IDs |
 | Claude/Codex/Hermes and other hosts | Same read-only MCP tool and instruction snippet | Each consuming host lists and calls `corpus_search` with returned row IDs |
 | cmem source | Observation/summary reader with pagination and full summary enrichment | A new attributable observation becomes a private corpus row |
 | Explicit discoveries | Trusted `record` command/API | Stored ID, then retrieval from a differently worded relevant task |

@@ -1,0 +1,10 @@
+{
+  "extraKnownMarketplaces": {
+    "smart-agents": {
+      "source": {"source": "github", "repo": "Screddyice/smart-agents"}
+    }
+  },
+  "enabledPlugins": {
+    "smart-agents@smart-agents": true
+  }
+}
