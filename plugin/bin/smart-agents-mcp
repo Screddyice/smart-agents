@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Launch the read-only corpus_search MCP server from this checkout.
+# Uses an existing .venv when present, otherwise the locked dependencies via uv.
+# Configuration (CORPUS_URL, CORPUS_READ_TOKEN, CORPUS_GATEWAY_URL, ...) is read
+# from the inherited environment; nothing is downloaded beyond Python packages.
+set -euo pipefail
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+if [ -x "$root/.venv/bin/smart-agents-mcp" ]; then
+  exec "$root/.venv/bin/smart-agents-mcp"
+fi
+if ! command -v uv >/dev/null 2>&1; then
+  echo "smart-agents: uv is required to start the corpus MCP server (https://docs.astral.sh/uv/)" >&2
+  exit 127
+fi
+exec uv run --project "$root" --frozen --no-dev --quiet smart-agents-mcp
