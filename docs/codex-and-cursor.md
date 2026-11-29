@@ -1,22 +1,22 @@
 # Codex and Cursor
 
-Codex and Cursor do not install the Claude Code plugin package. They get the same two pieces it carries:
+Codex does not install a plugin package from this repository. Cursor can. Both still use the same two pieces the Claude Code plugin carries:
 
 - the read-only `corpus` MCP server, started by `plugin/bin/smart-agents-mcp`, which exposes only `corpus_search`
 - the [agent instructions](../examples/agent-instructions.md), which the `operational-lessons` skill also carries
 
-For Claude Code, use the [plugin](claude-plugin.md) instead.
+For Claude Code, use the [plugin](claude-plugin.md). For Cursor, including Cursor Cloud, use the Cursor plugin below. For Codex, follow the MCP and skill steps in this document.
 
 ## Before you start
 
-1. Clone or update a checkout of this repository. Use its absolute path below (`/path/to/smart-agents`).
-2. Put `bash` and `uv` on the host's `PATH`. The launcher uses the checkout's `.venv` when it has one, otherwise `uv run --frozen --no-dev` against the checked-in lockfile.
+1. Clone or update a checkout of this repository. Use its absolute path below (`/path/to/smart-agents`). The Cursor plugin path does not need a local checkout: Cursor installs it from this repository.
+2. Put `bash` on the host's `PATH`. The launcher uses the checkout's `.venv` when it has one, otherwise `uv run --frozen --no-dev` against the checked-in lockfile. If `uv` is missing, the launcher bootstraps it with `python3 -m pip` or the official `uv` installer, which is what Cursor Cloud VMs need when they only have Python.
 3. Choose the corpus endpoint the host should read ([configuration](configuration.md)):
    - an authenticated JSON-RPC gateway: `CORPUS_GATEWAY_URL`, plus its bearer token, or
    - a private read endpoint: `CORPUS_URL`, plus `CORPUS_READ_TOKEN` if it needs one.
 4. Get a gateway token that can only read the corpus ([use a corpus-only token](configuration.md#use-a-corpus-only-token)). Don't reuse a broad gateway token: every session that can reach the corpus tool could then call every other tool the token allows.
 
-Keep the token out of the host's MCP config. Put it in a private env file (mode 600) on its own line, `CORPUS_GATEWAY_TOKEN=<token>`, and point `CORPUS_GATEWAY_ENV_FILE` at that file. The server reads that line and never runs the file as shell code. If the token sits under another variable name in the file, set `CORPUS_GATEWAY_TOKEN_ENV` to that name.
+Keep the token out of the host's MCP config and out of this repository. On a workstation, put it in a private env file (mode 600) on its own line, `CORPUS_GATEWAY_TOKEN=<token>`, and point `CORPUS_GATEWAY_ENV_FILE` at that file. The server reads that line and never runs the file as shell code. If the token sits under another variable name in the file, set `CORPUS_GATEWAY_TOKEN_ENV` to that name. In Cursor, store the token in Plugins → Configure instead.
 
 An MCP host may pass only some of its own environment to the servers it starts, so put every corpus setting in the server's own `env` block rather than relying on the shell.
 
@@ -59,7 +59,17 @@ Codex cloud tasks don't read your workstation's `~/.codex`. Set the server up in
 
 ## Cursor
 
-Add the server to `~/.cursor/mcp.json` for every workspace, or to `.cursor/mcp.json` in one project. The Cursor IDE and the `cursor-agent` CLI both read this file. Replace an older `corpus` entry if there is one:
+Install the `smart-agents` Cursor plugin at account scope (Private, for yourself), not per repository:
+
+1. In Cursor, open Customize or the marketplace and add `smart-agents` from this repository (`Screddyice/smart-agents`).
+2. Open Plugins → Configure for `smart-agents` and set `CORPUS_GATEWAY_TOKEN` and `CORPUS_GATEWAY_URL`. Cursor stores those plugin variables encrypted; they are not committed to the plugin or to a repo.
+3. Keep the plugin enabled for your account so Cursor IDE and Cursor Cloud agents both load it.
+
+The plugin ships `.cursor-plugin/plugin.json` (including the variables schema), an `mcp.json` that starts `${CURSOR_PLUGIN_ROOT}/plugin/bin/smart-agents-mcp`, and the `operational-lessons` skill. Hosted Cloud Agents install account and team plugins when they start.
+
+User rules can still hold the text of `examples/agent-instructions.md` if you want that guidance even when the plugin is not loaded.
+
+A local stdio fallback, if you are not using the plugin, remains `~/.cursor/mcp.json` (or `.cursor/mcp.json` in one project):
 
 ```json
 {
@@ -78,21 +88,19 @@ Add the server to `~/.cursor/mcp.json` for every workspace, or to `.cursor/mcp.j
 }
 ```
 
-Add the instructions: paste the text of `examples/agent-instructions.md` into a User Rule in Cursor's settings (Rules, then New), or into a project rule under `.cursor/rules/`. Only `.mdc` files in a rules folder load as rules.
-
-Check: Cursor's MCP settings show `corpus` connected with `corpus_search` listed. From the CLI, `cursor-agent -p --approve-mcps` in a trusted directory can make the call.
+Check: Cursor's MCP or plugin settings show the plugin `corpus` server connected with `corpus_search` listed. From the CLI, `cursor-agent -p --approve-mcps` in a trusted directory can make the call.
 
 ## Cursor Cloud
 
-Cursor Cloud agents don't read `~/.cursor/mcp.json`. They use the MCP servers configured on your Cursor account. When the gateway is itself an MCP endpoint, add it as an HTTP server rather than running the launcher in the VM:
+Cursor Cloud agents don't read `~/.cursor/mcp.json`. They install account-scope plugins when a new agent starts.
 
-1. Add a custom MCP server on your account (Customize, MCPs, or the dashboard's Create, then Custom MCP). Give it a name other than `corpus`, such as `corpus-cloud`, so it doesn't clash with a local stdio entry.
-2. Transport HTTP, URL `<gateway-url>`, and one header: `Authorization` with value `Bearer <corpus-only token>`.
-3. Turn it on in the MCP list of a new cloud agent.
+1. Install `smart-agents` for yourself (Private / Add for Myself) as described above, and set `CORPUS_GATEWAY_TOKEN` and `CORPUS_GATEWAY_URL` in Plugins → Configure. Do not add a per-repo setup script or a per-repo MCP entry.
+2. Start a new Cloud Agent and confirm the plugin `Corpus` MCP reaches a ready state.
+3. Call `corpus_search` through that plugin tool and check that it returns lesson row IDs.
 
-Cursor stores the header encrypted and doesn't show it again. Calls go through Cursor's backend, so the token never enters the agent's VM. The agent sees the gateway's own tool names, such as `mcp.corpus.corpus_search`. A corpus-only token limits that list to the corpus tools.
+If a leftover account-level HTTP MCP server such as `corpus-cloud` is also present, disable or remove it only after the plugin path has returned row IDs, so a cloud agent never sees two corpus tools.
 
-If the gateway isn't an MCP endpoint, use a stdio server instead: command `uvx`, arguments `--from git+https://github.com/Screddyice/smart-agents smart-agents-mcp`, and the corpus settings in its `env`. Stdio servers run inside the VM, so the agent can read their environment.
+If the plugin cannot be installed or configured, the older HTTP fallback still works: add a custom HTTP MCP server on the account (not named `corpus`) with URL `<gateway-url>` and an `Authorization` header `Bearer <corpus-only token>`. Cursor stores that header encrypted and does not show it again. Calls go through Cursor's backend, so the token never enters the agent's VM.
 
 ## Verify
 
