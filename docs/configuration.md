@@ -31,3 +31,13 @@
 | `RERANK_DEDUPE_COS` | Similarity cutoff for duplicate suppression, default 0.90 |
 
 Do not commit populated environment files. Empty path settings should be omitted rather than set to an empty string. The checked-in `.env.example` is for development only. Configure the same state path after a code move to retain ingestion cursors. Retain legacy organization/source vocabularies when using an existing constrained database; changing labels is a migration, not a path update.
+
+## Use a corpus-only token
+
+Give agent hosts a gateway token that can only read the corpus. A session that holds a broad gateway token can call every tool that token allows, not just `corpus_search`, and cloud sessions often have shell access that reaches the gateway directly.
+
+On a src-os gateway, mint an API key with the single scope `knowledge.read`, using the gateway's admin key-mint script rather than the console (the console offers only read-only or full access). The key's scopes cap every call, so tools that need another scope are refused with "Scope denied". `knowledge.read` also covers the knowledge-base search tool, which is the narrowest scope the gateway offers for corpus reads.
+
+Check the key before you hand it out: a `tools/list` call with it should list only the corpus and knowledge tools, `corpus_search` should return row IDs, and a call to any other tool should be refused.
+
+Store the key in a private env file under its own variable name, and point `CORPUS_GATEWAY_TOKEN_ENV` at that name. In cloud hosts, enter it only in the host's secret store.

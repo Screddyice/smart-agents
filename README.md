@@ -39,7 +39,7 @@ Connect an agent with this stdio MCP entry (use absolute paths):
 {"mcpServers":{"corpus":{"command":"/absolute/path/smart-agents/.venv/bin/smart-agents-mcp","env":{"CORPUS_URL":"http://127.0.0.1:8210"}}}}
 ```
 
-Install the [agent instructions](examples/agent-instructions.md) in the host's applicable instruction file. For Claude Code, including cloud sessions, the [plugin](docs/claude-plugin.md) bundles the MCP entry and instructions: `claude plugin marketplace add Screddyice/smart-agents`, then `claude plugin install smart-agents@smart-agents`. MCP availability and successful source capture are separate checks.
+Install the [agent instructions](examples/agent-instructions.md) in the host's applicable instruction file. For Claude Code, including cloud sessions, the [plugin](docs/claude-plugin.md) bundles the MCP entry and instructions: `claude plugin marketplace add Screddyice/smart-agents`, then `claude plugin install smart-agents@smart-agents`. Codex and Cursor take the same MCP server and instructions without the plugin package; [Codex and Cursor](docs/codex-and-cursor.md) gives the exact commands and config. MCP availability and successful source capture are separate checks.
 
 ## Verify
 
@@ -63,6 +63,7 @@ Unit tests use deterministic providers. Database tests prove persistence and API
 - [Capture and source coverage](docs/capture.md), [host coverage matrix](docs/coverage.md)
 - [Retrieval and API/MCP reference](docs/retrieval.md)
 - [Claude Code plugin](docs/claude-plugin.md)
+- [Codex and Cursor](docs/codex-and-cursor.md)
 - [Weekly training and evaluation](docs/training.md)
 - [Operations and runtime cutover](docs/operations.md), [cutover checklist](docs/cutover.md)
 - [References and source provenance](docs/references.md)

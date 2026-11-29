@@ -19,6 +19,8 @@ claude plugin marketplace add Screddyice/smart-agents
 claude plugin install smart-agents@smart-agents
 ```
 
+For Codex and Cursor, which take the same MCP server and instructions without the plugin package, see [Codex and Cursor](codex-and-cursor.md).
+
 Nothing is committed to consuming repositories. claude.ai must be able to read this repository through your GitHub connection.
 
 ## Configure the corpus endpoint
@@ -28,7 +30,15 @@ The MCP server reads its configuration from the session environment ([configurat
 - `CORPUS_GATEWAY_URL` to the authenticated JSON-RPC gateway, with its bearer token in `CORPUS_GATEWAY_TOKEN` (or the variable named by `CORPUS_GATEWAY_TOKEN_ENV`)
 - `CORPUS_URL` to a private, authenticated read endpoint, with `CORPUS_READ_TOKEN` if it requires a bearer token
 
-Keep tokens out of plain environment variables where the host offers a secret store. In a Claude Code cloud environment, save the token as a network secret for the endpoint's host and set the token variable to a placeholder; the proxy replaces it.
+Use a [corpus-only token](configuration.md#use-a-corpus-only-token), not a broad gateway token. Keep it out of plain environment variables where the host offers a secret store.
+
+In a Claude Code cloud environment:
+
+1. Add a network secret for the gateway's host and path, with header `Authorization` and prefix `Bearer`, holding the corpus-only token.
+2. Add two environment variables: `CORPUS_GATEWAY_URL=<gateway-url>` and `CORPUS_GATEWAY_TOKEN=proxy-injected`. The second is a placeholder: the proxy replaces the `Authorization` header on requests to that host, so the session never sees the token.
+3. Repeat in each environment that should have the corpus. To change the token later, use the secret's replace action; you must enter the prefix again.
+
+On a workstation, keep the token in a private env file and set `CORPUS_GATEWAY_URL`, `CORPUS_GATEWAY_ENV_FILE` and `CORPUS_GATEWAY_TOKEN_ENV` where Claude Code's MCP servers inherit them, such as the `env` block of Claude Code's user `settings.json`. If `CLAUDE_CONFIG_DIR` is set, that folder's `settings.json` is the one Claude Code reads.
 
 Without an endpoint, the server still starts and lists `corpus_search`, and each call returns an error. An error is a dependency failure, not an empty result.
 
