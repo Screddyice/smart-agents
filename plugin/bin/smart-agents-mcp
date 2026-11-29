@@ -1,15 +1,29 @@
 #!/usr/bin/env bash
-# Launch the read-only corpus_search MCP server from this checkout.
+# Launch the read-only corpus_search MCP server from this checkout or plugin install.
 # Uses an existing .venv when present, otherwise the locked dependencies via uv.
-# Configuration (CORPUS_URL, CORPUS_READ_TOKEN, CORPUS_GATEWAY_URL, ...) is read
-# from the inherited environment; nothing is downloaded beyond Python packages.
+# If uv is missing, bootstrap it with python3 or the official installer so Cursor
+# Cloud VMs (which may have only python) can still start the server.
+# Configuration (CORPUS_GATEWAY_URL, CORPUS_GATEWAY_TOKEN, CORPUS_URL, ...) is
+# read from the inherited environment; the token is never written to disk here.
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+export PATH="${HOME}/.local/bin:${PATH}"
+
 if [ -x "$root/.venv/bin/smart-agents-mcp" ]; then
   exec "$root/.venv/bin/smart-agents-mcp"
 fi
+
 if ! command -v uv >/dev/null 2>&1; then
-  echo "smart-agents: uv is required to start the corpus MCP server (https://docs.astral.sh/uv/)" >&2
+  if command -v python3 >/dev/null 2>&1 && python3 -m pip install --user --quiet uv; then
+    export PATH="${HOME}/.local/bin:${PATH}"
+  elif command -v curl >/dev/null 2>&1; then
+    curl -LsSf https://astral.sh/uv/install.sh | sh
+    export PATH="${HOME}/.cargo/bin:${HOME}/.local/bin:${PATH}"
+  fi
+fi
+
+if ! command -v uv >/dev/null 2>&1; then
+  echo "smart-agents: uv is required to start the corpus MCP server (https://docs.astral.sh/uv/). Install uv, or python3 with pip, and retry." >&2
   exit 127
 fi
 exec uv run --project "$root" --frozen --no-dev --quiet smart-agents-mcp

@@ -1,6 +1,6 @@
 {
   "name": "smart-agents",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Read-only corpus_search MCP tool and instructions for retrieving operational lessons before risky or unfamiliar work.",
   "author": {
     "name": "Shawn Reddy"

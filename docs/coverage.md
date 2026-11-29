@@ -3,8 +3,9 @@
 | Surface | Included mechanism | Evidence needed |
 |---|---|---|
 | Claude Code plugin (workstation and cloud) | `smart-agents` plugin: same read-only MCP tool plus instruction skill | Plugin synced from the account into the session, `corpus_search` listed, authenticated call returns row IDs |
+| Cursor plugin (workstation and Cursor Cloud) | `smart-agents` Cursor plugin: `mcp.json` launcher plus `operational-lessons` skill, token in Plugins → Configure | Account-scope install, plugin `Corpus` MCP ready, authenticated `corpus_search` returns row IDs |
 | Claude/Codex/Hermes and other hosts | Same read-only MCP tool and instruction snippet | Each consuming host lists and calls `corpus_search` with returned row IDs |
-| Codex cloud and Cursor Cloud | [Install script or account-level HTTP MCP server](codex-and-cursor.md), corpus-only token in the platform's secret store | A new cloud task or agent calls `corpus_search` and gets row IDs |
+| Codex cloud | [Install script and environment secrets](codex-and-cursor.md), corpus-only token in the platform's secret store | A new cloud task calls `corpus_search` and gets row IDs |
 | cmem source | Observation/summary reader with pagination and full summary enrichment | A new attributable observation becomes a private corpus row |
 | Explicit discoveries | Trusted `record` command/API | Stored ID, then retrieval from a differently worded relevant task |
 | Task outcomes | Trusted feedback command/API | Feedback row linked to a known lesson, pending review |

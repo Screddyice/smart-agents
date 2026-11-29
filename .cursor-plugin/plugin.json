@@ -1,0 +1,27 @@
+{
+  "name": "smart-agents",
+  "version": "0.2.0",
+  "description": "Read-only corpus_search MCP tool and instructions for retrieving operational lessons before risky or unfamiliar work.",
+  "author": {
+    "name": "Shawn Reddy"
+  },
+  "repository": "https://github.com/Screddyice/smart-agents",
+  "license": "MIT",
+  "skills": "./plugin/skills/",
+  "variables": {
+    "type": "object",
+    "properties": {
+      "CORPUS_GATEWAY_TOKEN": {
+        "type": "string",
+        "title": "Corpus gateway token",
+        "description": "Corpus-only bearer token for the hosted corpus MCP gateway. Set this in Plugins → Configure; the plugin does not store the value."
+      },
+      "CORPUS_GATEWAY_URL": {
+        "type": "string",
+        "title": "Corpus gateway URL",
+        "description": "HTTPS MCP URL for the hosted corpus gateway."
+      }
+    },
+    "required": ["CORPUS_GATEWAY_TOKEN", "CORPUS_GATEWAY_URL"]
+  }
+}
