@@ -65,6 +65,7 @@ Unit tests use deterministic providers. Database tests prove persistence and API
 - [Claude Code plugin](docs/claude-plugin.md)
 - [Codex and Cursor](docs/codex-and-cursor.md)
 - [Weekly training and evaluation](docs/training.md)
+- [Screenshot upload gate for claude-mem](docs/media-gate.md)
 - [Operations and runtime cutover](docs/operations.md), [cutover checklist](docs/cutover.md)
 - [References and source provenance](docs/references.md)
 - [Security](SECURITY.md), [contributing](CONTRIBUTING.md)
