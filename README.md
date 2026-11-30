@@ -39,7 +39,7 @@ Connect an agent with this stdio MCP entry (use absolute paths):
 {"mcpServers":{"corpus":{"command":"/absolute/path/smart-agents/.venv/bin/smart-agents-mcp","env":{"CORPUS_URL":"http://127.0.0.1:8210"}}}}
 ```
 
-Install the [agent instructions](examples/agent-instructions.md) in the host's applicable instruction file. MCP availability and successful source capture are separate checks.
+Install the [agent instructions](examples/agent-instructions.md) in the host's applicable instruction file. For Claude Code, including cloud sessions, the [plugin](docs/claude-plugin.md) bundles the MCP entry and instructions: `claude plugin marketplace add Screddyice/smart-agents`, then `claude plugin install smart-agents@smart-agents`. Cursor, including Cursor Cloud, installs the same repository as a Cursor plugin at account scope and stores the corpus token in Plugins → Configure; see [Codex and Cursor](docs/codex-and-cursor.md). Codex takes the same MCP server and instructions without a plugin package; that document also gives the Codex commands and config. MCP availability and successful source capture are separate checks.
 
 For a privately paired Claude-Mem replica, see [CMEM ingestion with JEV and read-only recall](docs/capture.md#paired-cmem-replica-and-read-only-recall).
 
@@ -64,7 +64,10 @@ Unit tests use deterministic providers. Database tests prove persistence and API
 - [Configuration](docs/configuration.md)
 - [Capture and source coverage](docs/capture.md), [host coverage matrix](docs/coverage.md)
 - [Retrieval and API/MCP reference](docs/retrieval.md)
+- [Claude Code plugin](docs/claude-plugin.md)
+- [Codex and Cursor](docs/codex-and-cursor.md)
 - [Weekly training and evaluation](docs/training.md)
+- [Screenshot upload gate for claude-mem](docs/media-gate.md)
 - [Operations and runtime cutover](docs/operations.md), [cutover checklist](docs/cutover.md)
 - [References and source provenance](docs/references.md)
 - [Security](SECURITY.md), [contributing](CONTRIBUTING.md)

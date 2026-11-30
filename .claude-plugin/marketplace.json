@@ -1,0 +1,16 @@
+{
+  "name": "smart-agents",
+  "owner": {
+    "name": "Shawn Reddy"
+  },
+  "metadata": {
+    "description": "Smart Agents operational lessons plugin for Claude Code."
+  },
+  "plugins": [
+    {
+      "name": "smart-agents",
+      "source": "./",
+      "description": "Read-only operational lessons retrieval (corpus_search) for Claude Code, including cloud sessions."
+    }
+  ]
+}
