@@ -37,6 +37,13 @@ In a Claude Code cloud environment:
 1. Add a network secret for the gateway's host and path, with header `Authorization` and prefix `Bearer`, holding the corpus-only token.
 2. Add two environment variables: `CORPUS_GATEWAY_URL=<gateway-url>` and `CORPUS_GATEWAY_TOKEN=proxy-injected`. The second is a placeholder: the proxy replaces the `Authorization` header on requests to that host, so the session never sees the token.
 3. Repeat in each environment that should have the corpus. To change the token later, use the secret's replace action; you must enter the prefix again.
+4. Pre-approve the tool. Cloud sessions start with no permission rules, and a plugin cannot ship its own, so the first `corpus_search` call waits for an approval nobody gives: an interactive session stalls on it and a headless run denies it. Add this line to the environment's setup script, pinned to a commit of this repository:
+
+   ```sh
+   curl -fsSL https://raw.githubusercontent.com/Screddyice/smart-agents/<commit>/scripts/cloud/allow-corpus-search.sh | bash
+   ```
+
+   It adds `mcp__plugin_smart-agents_corpus__corpus_search` to `permissions.allow` in the user `settings.json` Claude Code reads, keeps every other setting, and never fails the setup script.
 
 On a workstation, keep the token in a private env file and set `CORPUS_GATEWAY_URL`, `CORPUS_GATEWAY_ENV_FILE` and `CORPUS_GATEWAY_TOKEN_ENV` where Claude Code's MCP servers inherit them, such as the `env` block of Claude Code's user `settings.json`. If `CLAUDE_CONFIG_DIR` is set, that folder's `settings.json` is the one Claude Code reads. If that `settings.json` is shared (for example a team config repo) or the app starts outside your shell, put the same three settings in the [per-user settings file](configuration.md#per-user-settings-file) instead; the plugin's server reads it when its environment has no endpoint.
 
