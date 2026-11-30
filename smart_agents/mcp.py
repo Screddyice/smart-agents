@@ -51,6 +51,8 @@ async def corpus_search(task: str, limit: int = 5) -> str:
 
 
 def main():
+    from .userconfig import load
+    load()
     server.run(transport='stdio')
 
 

@@ -1,0 +1,116 @@
+#!/usr/bin/env bash
+# Launch the read-only corpus_search MCP server from this checkout or plugin install.
+# stdout must stay clean JSON-RPC; all bootstrap output goes to stderr.
+# Order: existing project .venv, then uv (PATH / ~/.local/bin / ~/.cargo/bin,
+# optionally bootstrapped), then a hash-pinned venv under XDG_CACHE_HOME or
+# ~/.cache/smart-agents. Configuration is read from the inherited environment;
+# the token is never written to disk here.
+set -euo pipefail
+
+log() { printf '%s\n' "$*" >&2; }
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+export PATH="${HOME}/.cargo/bin:${HOME}/.local/bin:${PATH}"
+
+if [ -x "$root/.venv/bin/smart-agents-mcp" ]; then
+  exec "$root/.venv/bin/smart-agents-mcp"
+fi
+
+find_uv() {
+  if command -v uv >/dev/null 2>&1; then
+    command -v uv
+    return 0
+  fi
+  local candidate
+  for candidate in "${HOME}/.local/bin/uv" "${HOME}/.cargo/bin/uv"; do
+    if [ -x "$candidate" ]; then
+      printf '%s\n' "$candidate"
+      return 0
+    fi
+  done
+  return 1
+}
+
+try_install_uv() {
+  if [ "${SMART_AGENTS_SKIP_UV_BOOTSTRAP:-}" = "1" ]; then
+    return 1
+  fi
+  if command -v python3 >/dev/null 2>&1; then
+    if python3 -m pip install --user --quiet uv >&2; then
+      export PATH="${HOME}/.local/bin:${PATH}"
+      find_uv >/dev/null 2>&1 && return 0
+    fi
+  fi
+  if command -v curl >/dev/null 2>&1; then
+    if curl -LsSf https://astral.sh/uv/install.sh | sh >&2; then
+      export PATH="${HOME}/.cargo/bin:${HOME}/.local/bin:${PATH}"
+      find_uv >/dev/null 2>&1 && return 0
+    fi
+  fi
+  return 1
+}
+
+uv_bin="$(find_uv || true)"
+if [ -z "$uv_bin" ]; then
+  try_install_uv || true
+  uv_bin="$(find_uv || true)"
+fi
+if [ -n "$uv_bin" ]; then
+  exec "$uv_bin" run --project "$root" --frozen --no-dev --quiet smart-agents-mcp
+fi
+
+cache_root="${SMART_AGENTS_CACHE_DIR:-${XDG_CACHE_HOME:-${HOME}/.cache}/smart-agents}"
+mkdir -p "$cache_root"
+
+plugin_hash="$(python3 -c '
+import hashlib, sys
+h = hashlib.sha256()
+for path in sys.argv[1:]:
+    with open(path, "rb") as handle:
+        h.update(handle.read())
+print(h.hexdigest())
+' "$root/pyproject.toml" "$root/uv.lock")"
+
+venv="$cache_root/venv"
+marker="$cache_root/bootstrap.hash"
+launcher="$venv/bin/smart-agents-mcp"
+
+if [ -f "$marker" ] && [ "$(cat "$marker")" = "$plugin_hash" ]; then
+  if [ -x "$launcher" ]; then
+    exec "$launcher"
+  fi
+  if [ -d "$cache_root/py" ]; then
+    export PYTHONPATH="$cache_root/py${PYTHONPATH:+:$PYTHONPATH}"
+    exec python3 -m smart_agents.mcp
+  fi
+fi
+
+if ! command -v python3 >/dev/null 2>&1; then
+  log "smart-agents: python3 or uv is required to start the corpus MCP server."
+  exit 127
+fi
+
+install_from_plugin_dir() {
+  PIP_DISABLE_PIP_VERSION_CHECK=1 "$1" -m pip install --quiet "$root" >&2
+}
+
+rm -rf "$venv" "$cache_root/py"
+if python3 -m venv "$venv" >&2 && [ -x "$venv/bin/python" ]; then
+  log "smart-agents: bootstrapping a cached venv with pip (uv not found)."
+  install_from_plugin_dir "$venv/bin/python"
+else
+  log "smart-agents: python3 -m venv failed; installing into a cached --target dir."
+  rm -rf "$venv"
+  mkdir -p "$cache_root/py"
+  PIP_DISABLE_PIP_VERSION_CHECK=1 python3 -m pip install --target "$cache_root/py" --quiet "$root" >&2
+  printf '%s\n' "$plugin_hash" > "$marker"
+  export PYTHONPATH="$cache_root/py${PYTHONPATH:+:$PYTHONPATH}"
+  exec python3 -m smart_agents.mcp
+fi
+
+printf '%s\n' "$plugin_hash" > "$marker"
+if [ ! -x "$launcher" ]; then
+  log "smart-agents: pip install from the plugin dir did not create $launcher"
+  exit 127
+fi
+exec "$launcher"
