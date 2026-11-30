@@ -11,6 +11,7 @@
 | `CORPUS_GATEWAY_ENV_FILE` | Explicit private env file fallback for that token; never sourced as shell code |
 | `CORPUS_GATEWAY_TOOL` | Upstream gateway tool name, default `mcp.corpus.corpus_search` |
 | `CORPUS_TIMEOUT_S` | Direct retrieval HTTP timeout, default 30 seconds |
+| `SMART_AGENTS_CONFIG` | Per-user corpus settings file for the MCP server, default `${XDG_CONFIG_HOME:-~/.config}/smart-agents/config.env` (see below) |
 | `OLLAMA_HOST` | Embedding service address; no generative model is started |
 | `LEARNING_CORPUS_EMBED_MODEL` | Compatible embedding model, default `nomic-embed-text` |
 | `LEARNING_CLASSIFIER_BACKEND` | Explicit `compatible`/`jev`; disabled by default |
@@ -31,6 +32,24 @@
 | `RERANK_DEDUPE_COS` | Similarity cutoff for duplicate suppression, default 0.90 |
 
 Do not commit populated environment files. Empty path settings should be omitted rather than set to an empty string. The checked-in `.env.example` is for development only. Configure the same state path after a code move to retain ingestion cursors. Retain legacy organization/source vocabularies when using an existing constrained database; changing labels is a migration, not a path update.
+
+## Per-user settings file
+
+Some MCP hosts start the corpus server without an env block you can set: a Claude Code plugin whose `settings.json` is shared with a team, or a desktop app launched outside a login shell. When neither `CORPUS_GATEWAY_URL` nor `CORPUS_URL` is in the server's environment, `smart-agents-mcp` reads them from `${SMART_AGENTS_CONFIG:-${XDG_CONFIG_HOME:-~/.config}/smart-agents/config.env}`.
+
+The file holds `KEY=VALUE` lines. It is parsed, never run as shell code, and only these keys are read from it: `CORPUS_GATEWAY_URL`, `CORPUS_GATEWAY_ENV_FILE`, `CORPUS_GATEWAY_TOKEN_ENV`, `CORPUS_GATEWAY_TOOL`, `CORPUS_URL` and `CORPUS_TIMEOUT_S`. Tokens are not read from it; keep the bearer token in the private file `CORPUS_GATEWAY_ENV_FILE` names. Settings already in the environment win, so a host's own env block still overrides the file.
+
+```sh
+mkdir -p ~/.config/smart-agents && chmod 700 ~/.config/smart-agents
+cat > ~/.config/smart-agents/config.env <<'CONF'
+CORPUS_GATEWAY_URL=<gateway-url>
+CORPUS_GATEWAY_ENV_FILE=/absolute/path/to/corpus-gateway.env
+CORPUS_GATEWAY_TOKEN_ENV=<token-variable-name>
+CONF
+chmod 600 ~/.config/smart-agents/config.env
+```
+
+One file then serves every host on the machine that starts this launcher: the Claude Code plugin, Codex, Cursor, Devin and others.
 
 ## Use a corpus-only token
 

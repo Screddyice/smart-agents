@@ -14,7 +14,7 @@ LAUNCHER = ROOT / 'plugin' / 'bin' / 'smart-agents-mcp'
 def test_cursor_plugin_manifest_declares_variables_and_skills():
     manifest = json.loads((ROOT / '.cursor-plugin' / 'plugin.json').read_text())
     assert manifest['name'] == 'smart-agents'
-    assert manifest['version'] == '0.2.1'
+    assert manifest['version'] == '0.2.2'
     assert manifest['skills'] == './plugin/skills/'
     variables = manifest['variables']
     assert variables['type'] == 'object'
@@ -47,7 +47,7 @@ def test_cursor_mcp_json_uses_plugin_root_and_variable_placeholders():
 def test_claude_plugin_manifest_stays_in_place():
     manifest = json.loads((ROOT / '.claude-plugin' / 'plugin.json').read_text())
     assert manifest['name'] == 'smart-agents'
-    assert manifest['version'] == '0.2.1'
+    assert manifest['version'] == '0.2.2'
     assert manifest['mcpServers']['corpus']['args'] == ['${CLAUDE_PLUGIN_ROOT}/plugin/bin/smart-agents-mcp']
 
 

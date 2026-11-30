@@ -38,7 +38,7 @@ In a Claude Code cloud environment:
 2. Add two environment variables: `CORPUS_GATEWAY_URL=<gateway-url>` and `CORPUS_GATEWAY_TOKEN=proxy-injected`. The second is a placeholder: the proxy replaces the `Authorization` header on requests to that host, so the session never sees the token.
 3. Repeat in each environment that should have the corpus. To change the token later, use the secret's replace action; you must enter the prefix again.
 
-On a workstation, keep the token in a private env file and set `CORPUS_GATEWAY_URL`, `CORPUS_GATEWAY_ENV_FILE` and `CORPUS_GATEWAY_TOKEN_ENV` where Claude Code's MCP servers inherit them, such as the `env` block of Claude Code's user `settings.json`. If `CLAUDE_CONFIG_DIR` is set, that folder's `settings.json` is the one Claude Code reads.
+On a workstation, keep the token in a private env file and set `CORPUS_GATEWAY_URL`, `CORPUS_GATEWAY_ENV_FILE` and `CORPUS_GATEWAY_TOKEN_ENV` where Claude Code's MCP servers inherit them, such as the `env` block of Claude Code's user `settings.json`. If `CLAUDE_CONFIG_DIR` is set, that folder's `settings.json` is the one Claude Code reads. If that `settings.json` is shared (for example a team config repo) or the app starts outside your shell, put the same three settings in the [per-user settings file](configuration.md#per-user-settings-file) instead; the plugin's server reads it when its environment has no endpoint.
 
 Without an endpoint, the server still starts and lists `corpus_search`, and each call returns an error. An error is a dependency failure, not an empty result.
 
