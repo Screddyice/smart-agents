@@ -4,7 +4,8 @@ from __future__ import annotations
 import os
 from datetime import datetime, timezone
 
-os.environ.setdefault("RDS_URL", "postgresql://test:test@localhost/test")
+# Never dialed here (_conn is replaced); the module only needs some value to import.
+os.environ.setdefault("RDS_URL", "postgresql://localhost/test")
 os.environ.setdefault("RERANK_ENABLED", "0")
 
 from corpus_api.main import recent  # noqa: E402
