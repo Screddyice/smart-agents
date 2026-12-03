@@ -17,6 +17,12 @@ The database stores the lessons. The trained model learns **which stored lessons
 
 A memory summary can omit an unusual discovery. The explicit lesson-recording path preserves it without depending on summary memory. This system helps reduce repeated mistakes; capture coverage and agent compliance must still be measured.
 
+## Newest lessons
+
+`corpus_search` answers "what applies to this task". To ask "what did we learn lately" instead, the API has `GET /recent?limit=N` (1 to 50, default 10): the newest lessons by date, superseded ones left out, each with its date. It is a read, with the same exposure as `/advise`.
+
+The MCP server keeps offering only `corpus_search` by default, which installs and allow-rules rely on. Set `CORPUS_RECENT_TOOL=1` in the server's environment to also offer `corpus_recent(limit)`, which returns the same list as text, one lesson per block with its row ID, category and date.
+
 ## Start here
 
 Requires Python 3.11+, [uv](https://docs.astral.sh/uv/) and PostgreSQL with pgvector. Docker is an option for an isolated development database.
