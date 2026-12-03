@@ -19,7 +19,7 @@ steps:
     image: ghcr.io/astral-sh/uv:python3.12-bookworm
     environment:
       UV_HTTP_TIMEOUT: '300'
-      SMART_AGENTS_TEST_DSN: postgresql://postgres:synthetic-test-only@postgres:5432/smart_agents
+      SMART_AGENTS_TEST_DSN: host=postgres dbname=smart_agents user=postgres password=synthetic-test-only
     commands:
       - uv sync --locked --extra dev --extra rerank
       - make test
