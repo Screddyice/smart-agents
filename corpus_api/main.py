@@ -243,6 +243,44 @@ async def advise(req: AdviceRequest) -> dict:
         return {"ok": False, "advice": [], "error": "Corpus dependency unavailable"}
 
 
+@app.get("/recent")
+def recent(limit: int = 10) -> dict:
+    """The newest lessons by date, for callers that want recency rather than relevance.
+
+    /advise answers "what applies to this task"; it cannot answer "what did we learn lately".
+    Like /advise, a failure returns an empty answer rather than an error.
+    """
+    wanted = max(1, min(limit, 50))
+    try:
+        with _conn() as conn:
+            rows = conn.execute(
+                """
+                select id, category, lesson, occurred_at
+                from learnings
+                where lesson is not null and length(trim(lesson)) > 0
+                  and superseded_by is null
+                order by occurred_at desc nulls last, id desc
+                limit %s
+                """,
+                (wanted,),
+            ).fetchall()
+    except Exception as exc:  # noqa: BLE001
+        log.warning("recent failed, returning empty: %s", exc)
+        return {"ok": False, "lessons": [], "error": "Corpus dependency unavailable"}
+    return {
+        "ok": True,
+        "lessons": [
+            {
+                "id": r["id"],
+                "category": r["category"],
+                "lesson": (r["lesson"] or "").strip(),
+                "occurred_at": r["occurred_at"].date().isoformat() if r.get("occurred_at") else None,
+            }
+            for r in rows
+        ],
+    }
+
+
 @app.get("/export")
 def export(since_id: int = 0, limit: int = 10000) -> dict:
     """Training export. Consumed by the weekly Modal fine-tune job."""
