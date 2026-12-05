@@ -1,15 +1,34 @@
-# Local backend workflow: image names the installed shell, not a Docker image.
-# Portable source checks. Database integration is a separately documented local
-# check because the host-selected isolated DSN is intentionally not implicit.
+# Crow CI. Mirrors the test job in .github/workflows/test.yml.
+# The postgres service is a disposable database with throwaway credentials.
+when:
+  - event: pull_request
+  - event: push
+    branch: ${CI_REPO_DEFAULT_BRANCH}
+  - event: manual
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: smart_agents
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: synthetic-test-only
+
 steps:
   python:
-    image: bash
+    image: ghcr.io/astral-sh/uv:python3.12-bookworm
+    environment:
+      UV_HTTP_TIMEOUT: '300'
+      SMART_AGENTS_TEST_DSN: host=postgres dbname=smart_agents user=postgres password=synthetic-test-only
     commands:
       - uv sync --locked --extra dev --extra rerank
       - make test
+      - python3 -c "import socket,time;[time.sleep(1) for _ in range(60) if socket.socket().connect_ex(('postgres',5432))]"
+      - make integration
       - make check
       - make build
   node-bridge:
-    image: bash
+    image: node:24-bookworm
+    depends_on: [python]
     commands:
       - node --test integrations/node/bridge.test.mjs
