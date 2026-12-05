@@ -53,7 +53,7 @@ SMART_AGENTS_TEST_DSN=postgresql://postgres:synthetic-test-only@127.0.0.1:55439/
 SMART_AGENTS_MODEL_TESTS=1 uv run pytest tests/test_cross_encoder.py
 ```
 
-Crow CI runs `.woodpecker.yaml` on pull requests: the unit tests, the database integration tests against a disposable Postgres, the checks, the build and the Node bridge test.
+Crow CI runs `.woodpecker.yaml` on pull requests: the unit tests, the database integration tests against a disposable Postgres, the checks, the build and the Node bridge test. GitHub Actions does not run on pushes or pull requests, so each commit is built once; `.github/workflows/test.yml` holds the same checks and starts only by hand (`gh workflow run Verify`), for when Crow is down.
 
 Unit tests use deterministic providers. Database tests prove persistence and API plumbing; they do not establish semantic quality. Training, model promotion, deployment and host capture each need their own runtime evidence.
 
