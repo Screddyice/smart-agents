@@ -15,6 +15,9 @@ else
   git clone --depth 1 https://github.com/Screddyice/smart-agents "$dir"
 fi
 
+# pip installs uv into ~/.local/bin when it runs as an ordinary user (Cursor and Codex cloud
+# boxes do), and that folder is often not on PATH yet.
+export PATH="$HOME/.local/bin:$PATH"
 command -v uv >/dev/null 2>&1 || python3 -m pip install --quiet uv
 (cd "$dir" && uv sync --frozen --no-dev --quiet)
 
