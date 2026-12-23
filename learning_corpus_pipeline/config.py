@@ -17,14 +17,14 @@ from dataclasses import dataclass
 from typing import Literal
 
 
-HostRole = Literal["mac", "neb", "cliqk", "trc"]
+HostRole = Literal["mac", "neb"]
 
 
 def _detect_host_role() -> HostRole:
     """Map the current hostname to a host_role tag.
 
-    The pipeline daemons run on 4 named hosts. Anything else means we're
-    in a dev or test environment — fail loud rather than guess.
+    Any other host is treated as "mac". Set SMART_AGENTS_ORG and
+    SMART_AGENTS_INSTANCE there to label its rows.
     """
     explicit = os.environ.get("HOST_ROLE")
     if explicit:
@@ -45,12 +45,8 @@ def _detect_host_role() -> HostRole:
     # sessions into this one's org.
     if hostname in ("src", "screddy-consult"):
         return "neb"
-    if "neb" in hostname.lower() or "ip-172-31-11" in hostname:
+    if "neb" in hostname.lower():
         return "neb"
-    if "cliqk" in hostname.lower() or "ip-172-31-13" in hostname:
-        return "cliqk"
-    if "trc" in hostname.lower() or "ip-172-31-6" in hostname:
-        return "trc"
     return "mac"
 
 
@@ -58,16 +54,12 @@ def _detect_host_role() -> HostRole:
 ORG_BY_HOST: dict[HostRole, str] = {
     "mac":   "cross",   # Mac sees work across orgs
     "neb":   "NEB",
-    "cliqk": "Cliqk",
-    "trc":   "TRC",
 }
 
 # Instance label per host. Used for the entries.instance column.
 INSTANCE_BY_HOST: dict[HostRole, str] = {
     "mac":   "shawn-mac",
     "neb":   "neb-server",
-    "cliqk": "cliqk-server",
-    "trc":   "trc-server",
 }
 
 

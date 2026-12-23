@@ -37,7 +37,7 @@ uv run --env-file .env python -m smart_agents.install_schema --dsn-env SMART_AGE
 uv run --env-file .env uvicorn corpus_api.main:app --host 127.0.0.1 --port 8210
 ```
 
-The API can start without a classifier; administrative writes stay unavailable until configured. Retrieval requires the configured embedding service. Install `--extra rerank` and select a downloaded model to enable the cross-encoder. [Setup](docs/setup.md) covers provider configuration, source capture and local model installation.
+The API can start without a classifier; administrative writes stay unavailable until configured. It accepts the organization labels `NEB`, `personal` and `cross`; list your own in `SMART_AGENTS_EXTRA_ORGS`, because any other label is saved as `cross`. Retrieval requires the configured embedding service. Install `--extra rerank` and select a downloaded model to enable the cross-encoder. [Setup](docs/setup.md) covers provider configuration, source capture and local model installation.
 
 Connect an agent with this stdio MCP entry (use absolute paths):
 
