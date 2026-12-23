@@ -81,7 +81,10 @@ def _warm_reranker() -> None:
     # About 1.3 s on src. Done here so no request ever pays the load.
     RERANKER.warm()
 
-VALID_ORGS = ("NEB", "Cliqk", "TRC", "personal", "cross")
+# Private organization labels come from SMART_AGENTS_EXTRA_ORGS, never from this file.
+VALID_ORGS = ("NEB", "personal", "cross") + tuple(
+    label.strip() for label in os.environ.get("SMART_AGENTS_EXTRA_ORGS", "").split(",") if label.strip()
+)
 VALID_SOURCES = ("shawn", "self", "observed")
 
 
