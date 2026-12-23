@@ -35,6 +35,12 @@ def test_valid_arguments_preserve_row_id(monkeypatch, field):
     assert not result.get('isError')
 
 
+@pytest.fixture(autouse=True)
+def restricted_terms(monkeypatch, tmp_path):
+    monkeypatch.setenv("SMART_AGENTS_CONFIG", str(tmp_path / "config.env"))
+    monkeypatch.setenv("SMART_AGENTS_RESTRICTED_TERMS", "Acme, Globex Corp")
+
+
 def judge_input(**override):
     return {
         "task": "Validate a candidate before switching a reverse proxy",
@@ -84,7 +90,8 @@ def test_jev_judgment_preserves_row_ids_and_leaves_uncertainty_for_review(monkey
 
 @pytest.mark.parametrize("override", [
     {"approved_for_jev": False},
-    {"task": "Check a restricted RS21 project"},
+    {"task": "Check a restricted acme project"},
+    {"task": "Check the GLOBEX CORP rollout"},
     {"task": "Read a message sent to test@example.com"},
 ])
 def test_ineligible_material_is_rejected_before_jev(monkeypatch, override):
@@ -93,6 +100,28 @@ def test_ineligible_material_is_rejected_before_jev(monkeypatch, override):
 
     monkeypatch.setattr("smart_agents.lesson_decisions.decide", unexpected)
     assert call_judge(judge_input(**override))["isError"]
+
+
+def test_judge_refuses_to_run_until_restricted_terms_are_set(monkeypatch):
+    monkeypatch.delenv("SMART_AGENTS_RESTRICTED_TERMS")
+    monkeypatch.setattr("smart_agents.lesson_decisions.decide", lambda *args: pytest.fail("reached JEV"))
+    result = call_judge(judge_input())
+    assert result["isError"]
+    assert "SMART_AGENTS_RESTRICTED_TERMS" in result["content"][0]["text"]
+
+
+def test_restricted_terms_are_read_from_the_user_config_file(monkeypatch, tmp_path):
+    monkeypatch.delenv("SMART_AGENTS_RESTRICTED_TERMS")
+    (tmp_path / "config.env").write_text('SMART_AGENTS_RESTRICTED_TERMS="Initech, Acme"\n')
+    monkeypatch.setattr("smart_agents.lesson_decisions.decide", lambda *args: pytest.fail("reached JEV"))
+    assert call_judge(judge_input(task="Check an Initech project"))["isError"]
+
+
+def test_none_disables_the_name_filter_but_still_blocks_email(monkeypatch):
+    monkeypatch.setenv("SMART_AGENTS_RESTRICTED_TERMS", "none")
+    monkeypatch.setattr("smart_agents.lesson_decisions.decide", lambda *args: {})
+    assert not call_judge(judge_input(task="Check an acme project")).get("isError")
+    assert call_judge(judge_input(task="Write to test@example.com"))["isError"]
 
 
 def test_failed_jev_is_a_single_attempt_and_keeps_ids_for_review(monkeypatch):

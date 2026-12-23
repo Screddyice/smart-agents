@@ -1,8 +1,10 @@
 """Decide which explicitly shareable operational lessons apply to a task."""
 import json
 import math
+import os
 import re
 
+from . import userconfig
 from .judgments import confident_choice, decide
 
 CRITERIA = {
@@ -10,7 +12,25 @@ CRITERIA = {
     "skip": "The lesson is unrelated, redundant, or does not change what to do.",
     "needs_review": "Applicability depends on missing, conflicting, or unverified context.",
 }
-RESTRICTED = re.compile(r"\b(?:rs21|pnm|nmprc|nerc)\b|\b[^\s@]+@[^\s@]+\.[^\s@]+\b", re.I)
+EMAIL = r"\b[^\s@]+@[^\s@]+\.[^\s@]+\b"
+TERMS_SETTING = "SMART_AGENTS_RESTRICTED_TERMS"
+
+
+def restricted_pattern():
+    """Build the filter from private settings. Refuse to run when nobody has set it."""
+    raw = os.environ.get(TERMS_SETTING)
+    if not raw:
+        try:
+            raw = userconfig.parse(userconfig.config_path().read_text()).get(TERMS_SETTING)
+        except OSError:
+            raw = None
+    terms = [term.strip() for term in (raw or "").split(",") if term.strip()]
+    if not terms:
+        raise ValueError(f"set {TERMS_SETTING} to a comma-separated list, or to none")
+    if [term.lower() for term in terms] == ["none"]:
+        return re.compile(EMAIL, re.I)
+    names = "|".join(re.escape(term) for term in terms)
+    return re.compile(rf"(?<!\w)(?:{names})(?!\w)|{EMAIL}", re.I)
 
 
 def validate_decision(arguments):
@@ -38,7 +58,8 @@ def validate_decision(arguments):
             raise ValueError("lesson summaries must contain 1 to 1000 characters")
         seen.add(row_id)
         sanitized.append((row_id, summary.strip()))
-    if any(RESTRICTED.search(text) for text in [task, *(summary for _, summary in sanitized)]):
+    restricted = restricted_pattern()
+    if any(restricted.search(text) for text in [task, *(summary for _, summary in sanitized)]):
         raise ValueError("remove restricted identifiers and email addresses before using JEV")
     return task.strip(), sanitized
 
