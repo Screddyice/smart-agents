@@ -25,6 +25,7 @@
 | `SMART_AGENTS_STATE_DIR` | Private cursor/training state directory |
 | `SMART_AGENTS_DATA_DIR` | Private dataset/evaluation root |
 | `SMART_AGENTS_ORG`, `SMART_AGENTS_INSTANCE` | Explicit scope/provenance of new writes |
+| `SMART_AGENTS_EXTRA_ORGS` | Comma-separated organization labels the API accepts besides `NEB`, `personal` and `cross`; any other label is saved as `cross` |
 | `SMART_AGENTS_TRIPLES` | Private training triples file for scheduled weekly runs |
 | `SMART_AGENTS_REVISION` | Exact deployed source revision reported in health/manifests |
 | `RERANK_ENABLED` | `1` enables the cross-encoder; `0` selects MMR |

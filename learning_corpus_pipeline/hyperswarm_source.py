@@ -4,7 +4,7 @@ HyperSwarm captures look like:
 
     ---
     runtime: claude-code | codex | openclaw-runs-* | claude_harness | ...
-    scope: NEB | Cliqk | TRC | personal | cross
+    scope: NEB | <organization> | personal | cross
     project: <repo-name-or-empty>
     cwd: <path>
     session_id: <uuid>
@@ -36,7 +36,7 @@ class SessionEntry:
 
     path: pathlib.Path
     runtime: str          # 'claude-code' | 'codex' | 'openclaw-runs-*' | 'claude_harness' | ...
-    scope: str            # 'NEB' | 'Cliqk' | 'TRC' | 'personal' | 'cross'
+    scope: str            # 'NEB' | '<organization>' | 'personal' | 'cross'
     project: str | None   # repo name or None
     session_id: str | None
     occurred_at: datetime
