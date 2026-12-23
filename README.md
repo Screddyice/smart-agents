@@ -17,6 +17,12 @@ The database stores the lessons. The trained model learns **which stored lessons
 
 A memory summary can omit an unusual discovery. The explicit lesson-recording path preserves it without depending on summary memory. This system helps reduce repeated mistakes; capture coverage and agent compliance must still be measured.
 
+## Newest lessons
+
+`corpus_search` answers "what applies to this task". To ask "what did we learn lately" instead, the API has `GET /recent?limit=N` (1 to 50, default 10): the newest lessons by date, superseded ones left out, each with its date. It is a read, with the same exposure as `/advise`.
+
+The MCP server keeps offering only `corpus_search` by default, which installs and allow-rules rely on. Set `CORPUS_RECENT_TOOL=1` in the server's environment to also offer `corpus_recent(limit)`, which returns the same list as text, one lesson per block with its row ID, category and date.
+
 ## Start here
 
 Requires Python 3.11+, [uv](https://docs.astral.sh/uv/) and PostgreSQL with pgvector. Docker is an option for an isolated development database.
@@ -39,19 +45,21 @@ Connect an agent with this stdio MCP entry (use absolute paths):
 {"mcpServers":{"corpus":{"command":"/absolute/path/smart-agents/.venv/bin/smart-agents-mcp","env":{"CORPUS_URL":"http://127.0.0.1:8210"}}}}
 ```
 
-Install the [agent instructions](examples/agent-instructions.md) in the host's applicable instruction file. MCP availability and successful source capture are separate checks.
+Install the [agent instructions](examples/agent-instructions.md) in the host's applicable instruction file. For Claude Code, including cloud sessions, the [plugin](docs/claude-plugin.md) bundles the MCP entry and instructions: `claude plugin marketplace add Screddyice/smart-agents`, then `claude plugin install smart-agents@smart-agents`. Cursor, including Cursor Cloud, installs the same repository as a Cursor plugin at account scope and stores the corpus token in Plugins → Configure; see [Codex and Cursor](docs/codex-and-cursor.md). Codex takes the same MCP server and instructions without a plugin package; that document also gives the Codex commands and config. Its Codex cloud install script also works on boxes that run as an ordinary user, where pip puts `uv` in `~/.local/bin`. MCP availability and successful source capture are separate checks.
+
+For a privately paired Claude-Mem replica, see [CMEM ingestion with JEV and read-only recall](docs/capture.md#paired-cmem-replica-and-read-only-recall).
 
 ## Verify
 
 ```sh
-~/.local/bin/woodpecker-cli exec --local --backend-engine local --repo-path "$PWD" .woodpecker.yaml
-# Then run any checks outside the pipeline coverage:
 make test
 # Optional real database plumbing with synthetic evidence:
 SMART_AGENTS_TEST_DSN=postgresql://postgres:synthetic-test-only@127.0.0.1:55439/smart_agents make integration
 # Explicit model tests require installed weights and may load the local cross-encoder:
 SMART_AGENTS_MODEL_TESTS=1 uv run pytest tests/test_cross_encoder.py
 ```
+
+GitHub Actions runs `.github/workflows/test.yml` on pull requests and on pushes to `main`. It runs the unit tests, the database integration tests against a disposable Postgres, the checks, the build and the Node bridge test.
 
 Unit tests use deterministic providers. Database tests prove persistence and API plumbing; they do not establish semantic quality. Training, model promotion, deployment and host capture each need their own runtime evidence.
 
@@ -62,7 +70,10 @@ Unit tests use deterministic providers. Database tests prove persistence and API
 - [Configuration](docs/configuration.md)
 - [Capture and source coverage](docs/capture.md), [host coverage matrix](docs/coverage.md)
 - [Retrieval and API/MCP reference](docs/retrieval.md)
+- [Claude Code plugin](docs/claude-plugin.md)
+- [Codex and Cursor](docs/codex-and-cursor.md)
 - [Weekly training and evaluation](docs/training.md)
+- [Screenshot upload gate for claude-mem](docs/media-gate.md)
 - [Operations and runtime cutover](docs/operations.md), [cutover checklist](docs/cutover.md)
 - [References and source provenance](docs/references.md)
 - [Security](SECURITY.md), [contributing](CONTRIBUTING.md)

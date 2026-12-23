@@ -26,6 +26,13 @@ def test_local_classifier_fallback_is_disabled(monkeypatch):
 async def test_mcp_preserves_outage_as_error(respx_mock,monkeypatch):
     import httpx
     from smart_agents.mcp import search
+    for key in (
+        'CORPUS_GATEWAY_URL',
+        'CORPUS_GATEWAY_TOKEN',
+        'CORPUS_GATEWAY_TOKEN_ENV',
+        'CORPUS_GATEWAY_ENV_FILE',
+    ):
+        monkeypatch.delenv(key, raising=False)
     monkeypatch.setenv('CORPUS_URL','http://corpus.test')
     respx_mock.post('http://corpus.test/advise').mock(return_value=httpx.Response(200,json={'ok':False,'advice':[]}))
     with pytest.raises(RuntimeError,match='unavailable'):await search('synthetic task')

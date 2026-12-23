@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "corpus": {
+      "command": "bash",
+      "args": ["${CURSOR_PLUGIN_ROOT}/plugin/bin/smart-agents-mcp"],
+      "env": {
+        "CORPUS_GATEWAY_TOKEN": "${CORPUS_GATEWAY_TOKEN}",
+        "CORPUS_GATEWAY_URL": "${CORPUS_GATEWAY_URL}"
+      }
+    }
+  }
+}
