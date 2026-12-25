@@ -23,6 +23,10 @@ A memory summary can omit an unusual discovery. The explicit lesson-recording pa
 
 The MCP server keeps offering only `corpus_search` by default, which installs and allow-rules rely on. Set `CORPUS_RECENT_TOOL=1` in the server's environment to also offer `corpus_recent(limit)`, which returns the same list as text, one lesson per block with its row ID, category and date.
 
+## Judging lessons
+
+`corpus_judge` asks JEV which retrieved lessons apply to a task. It refuses to run until `SMART_AGENTS_RESTRICTED_TERMS` lists the names that must never leave your machine, separated by commas. Set it to `none` if you have none. Email addresses are always blocked.
+
 ## Start here
 
 Requires Python 3.11+, [uv](https://docs.astral.sh/uv/) and PostgreSQL with pgvector. Docker is an option for an isolated development database.
