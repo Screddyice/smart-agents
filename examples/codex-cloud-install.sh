@@ -9,10 +9,12 @@
 set -euo pipefail
 
 dir="${SMART_AGENTS_DIR:-$HOME/smart-agents}"
-if [ -d "$dir/.git" ]; then
-  git -C "$dir" pull --ff-only
-else
-  git clone --depth 1 https://github.com/Screddyice/smart-agents "$dir"
+if [ "${SMART_AGENTS_SKIP_GIT:-0}" != "1" ]; then
+  if [ -d "$dir/.git" ]; then
+    git -C "$dir" pull --ff-only
+  else
+    git clone --depth 1 https://github.com/Screddyice/smart-agents "$dir"
+  fi
 fi
 
 # pip installs uv into ~/.local/bin when it runs as an ordinary user (Cursor and Codex cloud
