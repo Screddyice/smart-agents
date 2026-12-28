@@ -12,7 +12,7 @@ def decide(state,questions):
         raise ValueError('JEV request exceeds adapter limits')
     request={'state':state,'questions':questions}
     if len(json.dumps(request).encode())>60000:raise ValueError('JEV request exceeds byte limit')
-    calls=[{'jsonrpc':'2.0','id':1,'method':'initialize','params':{'protocolVersion':'2024-11-05','capabilities':{},'clientInfo':{'name':'smart-agents','version':'0.1.0'}}},
+    calls=[{'jsonrpc':'2.0','id':1,'method':'initialize','params':{'protocolVersion':'2024-11-05','capabilities':{},'clientInfo':{'name':'smart-agents','version':'0.1.1'}}},
         {'jsonrpc':'2.0','method':'notifications/initialized'},
         {'jsonrpc':'2.0','id':2,'method':'tools/call','params':{'name':'jev_decide','arguments':request}}]
     binary=os.environ.get('SMART_AGENTS_JEV_BIN',str(Path.home()/'.local/bin/jev-mcp'))

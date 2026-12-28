@@ -5,6 +5,45 @@ import os
 from pathlib import Path
 
 
+def check_search():
+    """One bounded read through the configured adapter. Never emit its payload."""
+    import asyncio
+    import logging
+    import re
+    import httpx
+    from .mcp import NO_LESSONS, search
+    from .userconfig import load
+
+    # FastMCP configures INFO logging in a fresh process. HTTPX logs the
+    # entire endpoint to stderr at that level, even for successful calls.
+    http_log = logging.getLogger('httpx')
+    previous = http_log.disabled
+    http_log.disabled = True
+    try:
+        load()
+        result = asyncio.run(search('Verify a deployment with a rollback plan', limit=1))
+        if result == NO_LESSONS:
+            status = 'empty'
+        elif re.match(r'^#\S+ \[[^\n]*\]\n\s*\S', result):
+            status = 'result'
+        else:
+            status = 'invalid_response'
+    except httpx.HTTPStatusError as error:
+        status = f'http_{error.response.status_code}'
+    except httpx.TimeoutException:
+        status = 'timeout'
+    except httpx.RequestError:
+        status = 'transport_error'
+    except Exception:
+        # Exception messages can contain URLs, config lines and response fragments.
+        status = 'error'
+    finally:
+        http_log.disabled = previous
+    route = 'gateway' if os.environ.get('CORPUS_GATEWAY_URL') else 'direct'
+    print(json.dumps({'route': route, 'status': status, 'result_returned': status == 'result'}))
+    return 0 if status == 'result' else 1
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     sub=parser.add_subparsers(dest='command',required=True)
@@ -18,6 +57,7 @@ def main():
         command=sub.add_parser(name,help='explicit trusted administrative write from a JSON file')
         command.add_argument('file',type=Path)
     sub.add_parser('mcp',help='serve the read-only MCP over stdio')
+    sub.add_parser('check-search',help='run one read-only search and print only sanitized status')
     sub.add_parser('coverage',help='show capture boundaries')
     args=parser.parse_args()
     if args.command=='weekly':
@@ -43,6 +83,8 @@ def main():
             path=f'/feedback/{feedback_id}/review'
         else:path='/corrections' if args.command=='record' else '/feedback'
         print(json.dumps(post(path,value)))
+    elif args.command=='check-search':
+        raise SystemExit(check_search())
     elif args.command=='mcp':
         from .mcp import main as serve
         serve()

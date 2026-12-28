@@ -103,7 +103,7 @@ def handle(message):
         reply["result"] = {
             "protocolVersion": "2024-11-05",
             "capabilities": {"tools": {}},
-            "serverInfo": {"name": "smart-agents", "version": "0.1.0"},
+            "serverInfo": {"name": "smart-agents", "version": "0.1.1"},
             "instructions": (
                 "Retrieve operational lessons with corpus_search. For externally shareable "
                 "work, use corpus_judge to evaluate sanitized summaries of retrieved lessons "

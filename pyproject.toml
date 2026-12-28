@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "smart-agents-corpus"
-version = "0.1.0"
+version = "0.1.1"
 description = "Capture operational lessons, retrieve them before mistakes repeat, and train a local relevance ranker."
 readme = "README.md"
 requires-python = ">=3.11"
