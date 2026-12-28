@@ -104,4 +104,10 @@ If the plugin cannot be installed or configured, the older HTTP fallback still w
 
 ## Verify
 
+A connected Smart Agents app uses its own OAuth client. The local `corpus` server and its Cloud installation use the configured read endpoint or gateway credential. Check each connection independently. For a host with multiple Smart Agents apps, select the verified connection for the intended corpus. Never copy a token between the app and the Cloud install.
+
+To test the installed Python adapter, run `smart-agents check-search` in its configured environment. This sends one fixed, non-sensitive task with a limit of one. It prints the route, status and a result flag. Exit code zero means a lesson with a row ID came back. An `empty` status means the search returned no matches. An `http_401` means the endpoint rejected authentication. Check that environment's published configuration and host binding before investigating the tool name. The command does not retry, fail over to another route or print the response.
+
+For an app, use its own `corpus_search` with a non-sensitive task and a limit of one. Check for a row ID without quoting the result. No app check requires changing the Cloud installation. To verify ingestion, compare an approved observation with its publication receipt separately.
+
 A listed tool proves only that the server started. Without a reachable endpoint and token, it still lists `corpus_search` and each call returns an error, which is a dependency failure, not an empty result. The evidence the [coverage matrix](coverage.md) asks for is a `corpus_search` call on that host that returns row IDs.

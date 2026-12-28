@@ -13,8 +13,7 @@ from datetime import date
 from pathlib import Path
 import os
 
-from smart_agents.eval.rerank_score import evaluate, load_pools, pool_sets
-from smart_agents.rerank.cross_encoder import STOCK_MODEL, CrossEncoderRanker
+from smart_agents.eval.rerank_score import Ranker, evaluate, load_pools, pool_sets
 
 CHAMPION = Path(os.environ.get("SMART_AGENTS_DATA_DIR", Path.home() / ".local/share/smart-agents")) / "learning-corpus" / "rerank" / "champion.json"
 THRESHOLDS = [None, -10.0, -8.0, -6.0, -5.0, -4.0, -3.0, -2.0, -1.0, 0.0]
@@ -31,7 +30,7 @@ def sha256_of_dir(path: Path) -> str | None:
     return h.hexdigest()
 
 
-def sweep(ranker: CrossEncoderRanker, cases: list[dict]) -> list[tuple[float | None, dict]]:
+def sweep(ranker: Ranker, cases: list[dict]) -> list[tuple[float | None, dict]]:
     return [(t, evaluate(cases, ranker, k=3, min_score=t)) for t in THRESHOLDS]
 
 
@@ -55,12 +54,15 @@ def choose(rows: list[tuple[float | None, dict]]) -> tuple[float, dict]:
     return ok[(len(ok) - 1) // 2]
 
 
-def sweep_sets(ranker: CrossEncoderRanker) -> dict[str, tuple[float, dict]]:
+def sweep_sets(ranker: Ranker) -> dict[str, tuple[float, dict]]:
     """chosen (min_score, scores) per pools set, v2 first when it exists."""
     return {name: choose(sweep(ranker, load_pools(path))) for name, path in pool_sets().items()}
 
 
 def main(argv: list[str] | None = None) -> int:
+    # Release validation uses sha256_of_dir without loading any model libraries.
+    from smart_agents.rerank.cross_encoder import STOCK_MODEL, CrossEncoderRanker
+
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--model", default=STOCK_MODEL)
     p.add_argument("--record", action="store_true")

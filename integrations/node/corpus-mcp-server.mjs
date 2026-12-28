@@ -6,7 +6,7 @@ const schema = {name:'corpus_search',description:'Retrieve operational lessons b
 export async function handle(message) {
  if (!('id' in message)) return null;
  const reply={jsonrpc:'2.0',id:message.id};
- if(message.method==='initialize')reply.result={protocolVersion:'2024-11-05',capabilities:{tools:{}},serverInfo:{name:'smart-agents',version:'0.1.0'}};
+ if(message.method==='initialize')reply.result={protocolVersion:'2024-11-05',capabilities:{tools:{}},serverInfo:{name:'smart-agents',version:'0.1.1'}};
  else if(message.method==='ping')reply.result={};
  else if(message.method==='tools/list')reply.result={tools:[schema]};
  else if(message.method==='tools/call' && message.params?.name==='corpus_search') {
@@ -20,8 +20,13 @@ export async function handle(message) {
     body:JSON.stringify({task:args.task.trim(),limit}),signal:AbortSignal.timeout(Number(process.env.CORPUS_TIMEOUT_MS??30000))});
    if(!response.ok)throw new Error('HTTP dependency failure');
    const body=await response.json();
-   if(body.ok===false)throw new Error('corpus dependency unavailable');
-   const text=(body.advice??[]).map(a=>`#${a.id} [${a.category??'lesson'} relevance ${(a.relevance??0).toFixed(2)}]\n${a.lesson??''}`).join('\n\n')||'No relevant lessons in the corpus for that task.';
+   if((body.ok!==undefined && body.ok!==true) || body.error || !Array.isArray(body.advice))
+    throw new Error('corpus dependency unavailable');
+   const text=body.advice.map(a=>{
+    const validId=Number.isSafeInteger(a?.id) || (typeof a?.id==='string' && a.id.trim());
+    if(!validId || typeof a.lesson!=='string' || !a.lesson.trim())throw new Error('invalid lesson');
+    return `#${a.id} [${a.category??'lesson'} relevance ${(a.relevance??0).toFixed(2)}]\n${a.lesson}`;
+   }).join('\n\n')||'No relevant lessons in the corpus for that task.';
    reply.result={content:[{type:'text',text}]};
   } catch {
    reply.result={isError:true,content:[{type:'text',text:'Corpus dependency or input validation failed; inspect private service diagnostics'}]};

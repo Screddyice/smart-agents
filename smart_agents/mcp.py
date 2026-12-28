@@ -14,12 +14,25 @@ def validate_search(arguments):
     return task.strip(), limit
 
 
+NO_LESSONS = 'No relevant lessons in the corpus for that task.'
+
+
+def _valid_lesson(row):
+    if not isinstance(row, dict):
+        return False
+    key = row.get('id')
+    valid_id = type(key) is int or (isinstance(key, str) and bool(key.strip()))
+    return valid_id and isinstance(row.get('lesson'), str) and bool(row['lesson'].strip())
+
+
 def format_advice(body):
-    if body.get('ok') is False:
+    if not isinstance(body, dict) or body.get('ok', True) is not True or body.get('error'):
         raise RuntimeError('Corpus search dependency unavailable')
-    rows = body.get('advice', [])
+    rows = body.get('advice')
+    if not isinstance(rows, list) or not all(_valid_lesson(row) for row in rows):
+        raise RuntimeError('Invalid Corpus search response')
     if not rows:
-        return 'No relevant lessons in the corpus for that task.'
+        return NO_LESSONS
     return '\n\n'.join(
         f"#{row['id']} [{row.get('category', 'lesson')} relevance {row.get('relevance', 0):.2f}]\n{row['lesson']}"
         for row in rows
@@ -78,7 +91,17 @@ server = FastMCP('smart-agents')
 @server.tool(name='corpus_search', annotations={'readOnlyHint': True, 'destructiveHint': False})
 async def corpus_search(task: str, limit: int = 5) -> str:
     """Retrieve lessons before unfamiliar/risky work or retrying failures. Cite applicable row IDs. Read-only."""
-    return await search(task, limit)
+    validate_search({'task': task, 'limit': limit})
+    try:
+        return await search(task, limit)
+    except httpx.HTTPStatusError as error:
+        raise RuntimeError(f'Corpus search returned HTTP {error.response.status_code}') from None
+    except httpx.TimeoutException:
+        raise RuntimeError('Corpus search timed out') from None
+    except Exception:
+        # FastMCP includes exception messages in tool output. Never forward
+        # endpoint URLs, malformed body text or local configuration errors.
+        raise RuntimeError('Corpus search dependency unavailable') from None
 
 
 # The default tool list stays exactly `corpus_search`, which installs and allow-rules rely on.
@@ -91,7 +114,11 @@ if os.environ.get('CORPUS_RECENT_TOOL') == '1':
 
 
 def main():
+    import logging
     from .userconfig import load
+    # HTTPX logs the full endpoint and server-controlled reason at INFO.
+    # Only change logging in the dedicated stdio process.
+    logging.getLogger('httpx').setLevel(logging.WARNING)
     load()
     server.run(transport='stdio')
 
